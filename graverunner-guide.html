@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grave Runner — Dev Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;600&family=Share+Tech+Mono&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0a0c0f;
+    --bg2:       #11151a;
+    --bg3:       #181e26;
+    --border:    #2a3340;
+    --text:      #c8d4e0;
+    --muted:     #5a6a7a;
+    --accent:    #e8a020;
+    --accent2:   #60c8a0;
+    --accent3:   #c060e8;
+    --red:       #e05050;
+    --easy:      #3a7a50;
+    --easy-t:    #70e890;
+    --med:       #7a6a20;
+    --med-t:     #f0c840;
+    --hard:      #7a2a50;
+    --hard-t:    #f060a0;
+    --code-bg:   #0d1117;
+    --radius:    6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px 50px;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 100%, rgba(232,160,32,.13) 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(42,51,64,.4) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(42,51,64,.4) 40px);
+  }
+
+  .hero-graves {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    padding: 0 40px;
+    opacity: 0.25;
+  }
+
+  .grave {
+    width: 28px;
+    background: #2a3340;
+    border-radius: 50% 50% 0 0 / 60% 60% 0 0;
+    position: relative;
+  }
+
+  .grave::after {
+    content: '†';
+    position: absolute;
+    top: 6px; left: 50%; transform: translateX(-50%);
+    color: #4a5a6a;
+    font-size: 11px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--accent);
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    position: relative;
+  }
+
+  .hero h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 40px rgba(232,160,32,.5), 0 4px 20px rgba(0,0,0,.8);
+    position: relative;
+    line-height: 1.1;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero-sub {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--muted);
+    margin-top: 16px;
+    letter-spacing: 1px;
+    position: relative;
+  }
+
+  .hero-github {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+    padding: 10px 22px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    text-decoration: none;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.82rem;
+    letter-spacing: 1px;
+    transition: border-color .2s, color .2s, background .2s;
+    position: relative;
+  }
+  .hero-github:hover { border-color: var(--accent); color: var(--accent); background: rgba(232,160,32,.06); }
+
+  /* ── NAV ── */
+  .toc {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .toc::-webkit-scrollbar { display: none; }
+
+  .toc a {
+    display: inline-block;
+    padding: 14px 18px;
+    color: var(--muted);
+    text-decoration: none;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+  }
+  .toc a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 960px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ── SECTION ── */
+  .section {
+    margin-top: 72px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+
+  .section-icon {
+    font-size: 1.6rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .section-header h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.5px;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 24px;
+    padding-left: 52px;
+    max-width: 700px;
+    line-height: 1.6;
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--border) 30%, transparent 100%);
+    margin-bottom: 28px;
+  }
+
+  /* ── EXPLANATION BOX ── */
+  .explain {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+  }
+
+  .explain p + p { margin-top: 10px; }
+
+  .explain strong { color: var(--accent); font-weight: 700; }
+
+  /* ── CODE BLOCK ── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    margin: 12px 0;
+  }
+
+  /* GDScript syntax highlights */
+  .kw   { color: #c792ea; }
+  .fn   { color: #82aaff; }
+  .str  { color: #c3e88d; }
+  .num  { color: #f78c6c; }
+  .cmt  { color: #546e7a; font-style: italic; }
+  .var_ { color: #f07178; }
+  .cls  { color: #ffcb6b; }
+  .sig  { color: var(--accent2); }
+
+  /* ── CHALLENGE CARDS ── */
+  .challenges {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 640px) {
+    .challenges { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    border-radius: var(--radius);
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .card.easy   { background: rgba(58,122,80,.15); border: 1px solid rgba(58,122,80,.4); }
+  .card.easy::before { background: var(--easy-t); }
+
+  .card.medium { background: rgba(122,106,32,.15); border: 1px solid rgba(122,106,32,.4); }
+  .card.medium::before { background: var(--med-t); }
+
+  .card.hard   { background: rgba(122,42,80,.15); border: 1px solid rgba(122,42,80,.4); }
+  .card.hard::before { background: var(--hard-t); }
+
+  .card-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card.easy   .card-label { color: var(--easy-t); }
+  .card.medium .card-label { color: var(--med-t);  }
+  .card.hard   .card-label { color: var(--hard-t); }
+
+  .card h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .card p {
+    font-size: 0.87rem;
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  /* ── HINT ── */
+  .hint {
+    margin-top: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  /* ── INLINE BADGE ── */
+  code {
+    font-family: 'Share Tech Mono', monospace;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 0.85em;
+    color: var(--accent2);
+  }
+
+  /* ── QUOTE / CALLOUT ── */
+  .callout {
+    background: rgba(96,200,160,.07);
+    border: 1px solid rgba(96,200,160,.25);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 0.9rem;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .callout-icon { flex-shrink: 0; font-size: 1.1rem; margin-top: 2px; }
+
+  /* ── ASSET GRID ── */
+  .asset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .asset-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    transition: border-color .2s;
+  }
+  .asset-card:hover { border-color: var(--accent); }
+  .asset-card .icon { font-size: 1.8rem; margin-bottom: 8px; }
+  .asset-card h4 { font-family: 'Cinzel', serif; font-size: 0.85rem; color: #fff; margin-bottom: 6px; }
+  .asset-card p { font-size: 0.82rem; color: var(--muted); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    margin-top: 80px;
+    padding: 30px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+  }
+
+  /* ── SCROLL ANIMATION ── */
+  .section {
+    opacity: 0;
+    transform: translateY(24px);
+    animation: fadeUp .5s ease forwards;
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section:nth-child(1)  { animation-delay: .05s; }
+  .section:nth-child(2)  { animation-delay: .10s; }
+  .section:nth-child(3)  { animation-delay: .15s; }
+  .section:nth-child(4)  { animation-delay: .20s; }
+  .section:nth-child(5)  { animation-delay: .25s; }
+  .section:nth-child(6)  { animation-delay: .30s; }
+  .section:nth-child(7)  { animation-delay: .35s; }
+  .section:nth-child(8)  { animation-delay: .40s; }
+
+  /* glow flicker on hero title */
+  @keyframes flicker {
+    0%,100% { text-shadow: 0 0 40px rgba(232,160,32,.5), 0 4px 20px rgba(0,0,0,.8); }
+    50%      { text-shadow: 0 0 60px rgba(232,160,32,.8), 0 4px 30px rgba(0,0,0,.8); }
+  }
+  .hero h1 { animation: flicker 3s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-graves">
+    <div class="grave" style="height:54px"></div>
+    <div class="grave" style="height:38px"></div>
+    <div class="grave" style="height:62px"></div>
+    <div class="grave" style="height:44px"></div>
+    <div class="grave" style="height:50px"></div>
+    <div class="grave" style="height:68px"></div>
+    <div class="grave" style="height:40px"></div>
+    <div class="grave" style="height:58px"></div>
+    <div class="grave" style="height:36px"></div>
+    <div class="grave" style="height:48px"></div>
+    <div class="grave" style="height:66px"></div>
+    <div class="grave" style="height:42px"></div>
+  </div>
+  <div class="hero-eyebrow">&#x2620; Godot 4 · GDScript · 3D Runner</div>
+  <h1>Grave <span>Runner</span></h1>
+  <p class="hero-sub">Developer Guide — High School Edition</p>
+  <a href="https://github.com/saywordsahn/grave-runner" target="_blank" class="hero-github">
+    ⬡ github.com/saywordsahn/grave-runner
+  </a>
+</header>
+
+<!-- NAV -->
+<nav class="toc">
+  <a href="#overview">Overview</a>
+  <a href="#player">Player</a>
+  <a href="#chunks">Chunks</a>
+  <a href="#coins">Coins</a>
+  <a href="#enemies">Enemies</a>
+  <a href="#sound">Sound</a>
+  <a href="#lighting">Lighting</a>
+  <a href="#assets">Assets</a>
+</nav>
+
+<main class="page">
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- OVERVIEW -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <section class="section" id="overview">
+    <div class="section-header">
+      <span class="section-icon">🗺️</span>
+      <h2>How the Game Works</h2>
+    </div>
+    <div class="divider"></div>
+
+    <div class="explain">
+      <p>Grave Runner is an <strong>endless 3D runner</strong> built in Godot 4. The player moves forward automatically, dodging hay bales and collecting coins. The world is made of <strong>chunks</strong> — short road segments — that get recycled and repositioned ahead of the player so the world feels infinite.</p>
+      <p>Three scripts control most of the game: <code>main.gd</code> manages the chunks and UI; <code>player.gd</code> handles movement, health, and signals; <code>chunk.gd</code> spawns random obstacles and coins each time a chunk is reused.</p>
+    </div>
+
+    <div class="callout">
+      <span class="callout-icon">📖</span>
+      <div><strong>Before you start:</strong> Review instantiating scenes in code and signals from last session — they appear everywhere in this project.</div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- PLAYER -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <section class="section" id="player">
+    <div class="section-header">
+      <span class="section-icon">🧍</span>
+      <h2>Player Script</h2>
+    </div>
+    <div class="divider"></div>
+
+    <div class="explain">
+      <p>The player is a <strong>CharacterBody3D</strong>. Every frame it applies gravity, checks for jumps, moves forward automatically (<code>velocity.z = -forward_speed</code>), and lets you strafe left/right.</p>
+      <p>Two <strong>signals</strong> broadcast important events to the rest of the game: <code>on_lose_health</code> tells <code>main.gd</code> to update the hearts UI, and <code>on_money_pickup</code> tells it to update the money display.</p>
+    </div>
+
+<pre><span class="kw">extends</span> <span class="cls">CharacterBody3D</span>
+
+<span class="cmt"># Signals broadcast events to main.gd</span>
+<span class="kw">signal</span> <span class="sig">on_lose_health</span>(health)
+<span class="kw">signal</span> <span class="sig">on_money_pickup</span>(money)
+
+<span class="kw">var</span> <span class="var_">forward_speed</span> = <span class="num">3.0</span>
+<span class="kw">var</span> <span class="var_">health</span> = <span class="num">3</span>
+
+<span class="kw">func</span> <span class="fn">_physics_process</span>(delta):
+    <span class="cmt"># Gravity</span>
+    <span class="kw">if not</span> <span class="fn">is_on_floor</span>():
+        velocity += <span class="fn">get_gravity</span>() * delta
+
+    <span class="cmt"># Jump</span>
+    <span class="kw">if</span> <span class="cls">Input</span>.<span class="fn">is_action_just_pressed</span>(<span class="str">"ui_accept"</span>) <span class="kw">and</span> <span class="fn">is_on_floor</span>():
+        velocity.y = JUMP_VELOCITY
+
+    <span class="cmt"># Always move forward</span>
+    velocity.z = -<span class="var_">forward_speed</span>
+
+    <span class="cmt"># Left / right</span>
+    <span class="kw">if</span> <span class="cls">Input</span>.<span class="fn">is_action_pressed</span>(<span class="str">"move_left"</span>):
+        velocity.x = -<span class="var_">horizontal_speed</span>
+    <span class="kw">if</span> <span class="cls">Input</span>.<span class="fn">is_action_pressed</span>(<span class="str">"move_right"</span>):
+        velocity.x = <span class="var_">horizontal_speed</span>
+
+    <span class="fn">move_and_slide</span>()</pre>
+
+    <div class="explain">
+      <p>When the player gets hit, <code>hit()</code> reduces health and emits the signal. If health hits zero, <code>kill_player()</code> hides the mesh, stops forward speed, and lets the death timer in <code>main.gd</code> reload the scene.</p>
+      <p>Speed increases by <strong>0.5</strong> every time a chunk is recycled, making the game get harder over time.</p>
+    </div>
+
+    <div class="challenges">
+      <div class="card easy">
+        <div class="card-label">⬡ Easy</div>
+        <h3>Double Jump</h3>
+        <p>Add a <code>jump_count</code> variable. Allow a second jump if <code>jump_count &lt; 2</code>, then reset it when the player lands.</p>
+        <div class="hint">hint: reset jump_count inside the <code>is_on_floor()</code> block</div>
+      </div>
+      <div class="card medium">
+        <div class="card-label">◈ Medium</div>
+        <h3>Dash</h3>
+        <p>On a new input action, give the player a burst of horizontal speed (<code>velocity.x ± dash_speed</code>) for a short time. Use a cooldown timer so it can't be spammed.</p>
+      </div>
+      <div class="card hard">
+        <div class="card-label">☆ Hard</div>
+        <h3>Invincibility Frames</h3>
+        <p>After taking a hit, make the player temporarily invincible. Use a boolean <code>is_invincible</code> and a <code>Timer</code> node. Blink the mesh using <code>modulate.a</code> to give visual feedback.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- INFINITE CHUNKS -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <section class="section" id="chunks">
+    <div class="section-header">
+      <span class="section-icon">♻️</span>
+      <h2>Infinite Chunks</h2>
+    </div>
+    <div class="divider"></div>
+
+    <div class="explain">
+      <p>Instead of creating new level pieces forever, the game keeps a small pool of <strong>4 chunks</strong>. When a chunk scrolls off-screen, it fires a <code>reload</code> signal. <code>main.gd</code> catches that signal, pops the old chunk to the back of the list, moves it <em>ahead</em> of the last chunk in line, and calls <code>randomize_chunk()</code> so it gets fresh obstacles.</p>
+    </div>
+
+<pre><span class="cmt"># main.gd — spawn 4 chunks at startup</span>
+<span class="kw">func</span> <span class="fn">_ready</span>():
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(CHUNK_COUNT):
+        <span class="kw">var</span> chunk = CHUNK.<span class="fn">instantiate</span>()
+        chunk.reload.<span class="fn">connect</span>(on_chunk_passed)   <span class="cmt"># 👈 signal!</span>
+        chunk.position.z = -(i * CHUNK_LENGTH)
+        <span class="fn">add_child</span>(chunk)
+        chunks.<span class="fn">append</span>(chunk)
+
+<span class="cmt"># Recycle the oldest chunk to the front</span>
+<span class="kw">func</span> <span class="fn">recycle_chunk</span>():
+    <span class="kw">var</span> old_chunk = chunks.<span class="fn">pop_front</span>()
+    <span class="kw">var</span> last_chunk = chunks[chunks.<span class="fn">size</span>() - <span class="num">1</span>]
+    old_chunk.position.z = last_chunk.position.z - CHUNK_LENGTH
+    old_chunk.<span class="fn">randomize_chunk</span>()
+    chunks.<span class="fn">append</span>(old_chunk)</pre>
+
+    <div class="explain">
+      <p>Inside <code>chunk.gd</code>, <code>randomize_chunk()</code> first clears any existing coins and obstacles, then loops over every Z position on the chunk and rolls a random number. Below 0.2 → spawn a coin. Between 0.2 and 0.3 → spawn a hay bale. Otherwise → empty. The three X positions (<code>path_xs</code>) correspond to the three lanes.</p>
+    </div>
+
+<pre><span class="kw">func</span> <span class="fn">randomize_chunk</span>():
+    <span class="fn">clear_coins</span>()
+    <span class="fn">clear_obstacles</span>()
+
+    <span class="kw">for</span> z <span class="kw">in</span> <span class="fn">range</span>(-<span class="num">10</span>, <span class="num">10</span>, <span class="num">1</span>):
+        <span class="kw">var</span> rand = <span class="fn">randf_range</span>(<span class="num">0</span>, <span class="num">1</span>)
+
+        <span class="kw">if</span> rand &lt; .<span class="num">2</span>:
+            <span class="kw">var</span> coin = COIN.<span class="fn">instantiate</span>()
+            coin.position.z = -z
+            coin.position.x = path_xs.<span class="fn">pick_random</span>()
+            <span class="fn">add_child</span>(coin)
+        <span class="kw">elif</span> rand &lt; .<span class="num">3</span>:
+            <span class="kw">var</span> obstacle = HAY_BALE.<span class="fn">instantiate</span>()
+            obstacle.position.z = -z
+            obstacle.position.x = path_xs.<span class="fn">pick_random</span>()
+            <span class="fn">add_child</span>(obstacle)</pre>
+
+    <div class="challenges">
+      <div class="card easy">
+        <div class="card-label">⬡ Easy</div>
+        <h3>Random Coin Rows</h3>
+        <p>For each Z value, pick a random X from <code>path_xs</code> and always spawn a coin there. Tweak the spawn rate by changing the probability threshold from <code>0.2</code>.</p>
+      </div>
+      <div class="card medium">
+        <div class="card-label">◈ Medium</div>
+        <h3>Weighted Chunk Variety</h3>
+        <p>Create 2–3 different chunk <code>.tscn</code> files (sparse, dense, coin-heavy). Store them in an array and pick using weighted random: assign each a probability and select based on a random roll.</p>
+      </div>
+      <div class="card hard">
+        <div class="card-label">☆ Hard</div>
+        <h3>Biome Themes & Seeded Runs</h3>
+        <p>After every N chunks, switch the environment to a new biome (graveyard → forest → cave). For extra credit, use <code>seed()</code> at the start so players can share run codes and replay the exact same obstacle layout.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- COINS -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <section class="section" id="coins">
+    <div class="section-header">
+      <span class="section-icon">🪙</span>
+      <h2>Coins & Tweens</h2>
+    </div>
+    <div class="divider"></div>
+
+    <div class="explain">
+      <p>Coins are <strong>Area3D</strong> nodes. They use a <strong>Tween</strong> to bob up and down — a Tween smoothly animates a property from one value to another over time. <code>set_loops()</code> makes it repeat forever.</p>
+      <p>When the player enters the coin's area, <code>body_entered</code> fires. The coin calls <code>body.add_money()</code> on the player (using the <code>player</code> group to identify it), then removes itself with <code>queue_free()</code>.</p>
+    </div>
+
+<pre><span class="cmt"># Simple bobbing tween</span>
+<span class="kw">func</span> <span class="fn">_ready</span>():
+    <span class="kw">var</span> tween = <span class="fn">create_tween</span>()
+    tween.<span class="fn">set_loops</span>()
+    tween.<span class="fn">tween_property</span>(<span class="kw">self</span>, <span class="str">"position:y"</span>, position.y - .<span class="num">25</span>, <span class="num">1</span>)
+    tween.<span class="fn">tween_property</span>(<span class="kw">self</span>, <span class="str">"position:y"</span>, position.y,        <span class="num">1</span>)
+
+<span class="cmt"># Smoother version with easing curves</span>
+tween.<span class="fn">tween_property</span>(<span class="kw">self</span>, <span class="str">"position:y"</span>, start_y - range / <span class="num">2</span>, <span class="num">1.0</span>
+    ).<span class="fn">set_trans</span>(<span class="cls">Tween</span>.TRANS_SINE).<span class="fn">set_ease</span>(<span class="cls">Tween</span>.EASE_IN_OUT)
+
+<span class="cmt"># Coin pickup</span>
+<span class="kw">func</span> <span class="fn">_on_body_entered</span>(body):
+    <span class="kw">if</span> body.<span class="fn">is_in_group</span>(<span class="str">'player'</span>):
+        body.<span class="fn">add_money</span>()
+        <span class="fn">queue_free</span>()</pre>
+
+    <div class="challenges">
+      <div class="card easy">
+        <div class="card-label">⬡ Easy</div>
+        <h3>Spin the Coin</h3>
+        <p>Add a second tween that animates <code>rotation:y</code> from <code>0</code> to <code>TAU</code> (a full rotation) over 1 second, looping. Try combining it with the bob.</p>
+        <div class="hint">hint: TAU = 2 * PI = one full turn</div>
+      </div>
+      <div class="card medium">
+        <div class="card-label">◈ Medium</div>
+        <h3>Coin Value & Multiplier</h3>
+        <p>Export a <code>value</code> variable on the coin. Add rare gold coins worth 5 points. Display the coin value with a floating label that rises and fades when collected.</p>
+      </div>
+      <div class="card hard">
+        <div class="card-label">☆ Hard</div>
+        <h3>Magnetic Coins</h3>
+        <p>In <code>_physics_process</code>, check the distance to the player. If within a radius, lerp the coin's position toward the player each frame. Use a power-up to toggle the magnet on/off.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- ENEMIES -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <section class="section" id="enemies">
+    <div class="section-header">
+      <span class="section-icon">💀</span>
+      <h2>Enemies & Obstacles</h2>
+    </div>
+    <div class="divider"></div>
+
+    <div class="explain">
+      <p>The basic obstacle is the hay bale — a <strong>StaticBody3D</strong> that just sits there. When the player enters its trigger area, it calls <code>body.hit()</code>. The <strong>baddie</strong> is a more interesting <strong>CharacterBody3D</strong> that paces left and right using a Timer to flip direction.</p>
+      <p>Both use the <strong>groups</strong> system (<code>is_in_group("player")</code>) to check what touched them — a clean way to identify nodes without needing a direct reference.</p>
+    </div>
+
+<pre><span class="cmt"># hay_bale.gd — static obstacle</span>
+<span class="kw">func</span> <span class="fn">_on_area_3d_body_entered</span>(body):
+    <span class="kw">if</span> body.<span class="fn">is_in_group</span>(<span class="str">'player'</span>):
+        body.<span class="fn">hit</span>()
+        $ImpactSoftMedium001.<span class="fn">play</span>()
+
+<span class="cmt"># baddie.gd — patrols left and right</span>
+<span class="kw">extends</span> <span class="cls">CharacterBody3D</span>
+
+<span class="kw">var</span> <span class="var_">direction</span> = <span class="num">1</span>
+
+<span class="kw">func</span> <span class="fn">_physics_process</span>(delta):
+    velocity.x = <span class="var_">direction</span> * speed
+    <span class="fn">move_and_slide</span>()
+
+<span class="kw">func</span> <span class="fn">_on_timer_timeout</span>():
+    <span class="var_">direction</span> *= -<span class="num">1</span>   <span class="cmt"># flip direction every N seconds</span></pre>
+
+    <div class="challenges">
+      <div class="card easy">
+        <div class="card-label">⬡ Easy</div>
+        <h3>Face the Player</h3>
+        <p>In the baddie's <code>_physics_process</code>, use <code>look_at()</code> to rotate the enemy toward the player's position each frame so it always faces the right way.</p>
+      </div>
+      <div class="card medium">
+        <div class="card-label">◈ Medium</div>
+        <h3>Moving Obstacles</h3>
+        <p>Add a hay bale that slides back and forth across the path (like the baddie). Use a <code>Tween</code> instead of a timer for smoother motion with easing.</p>
+      </div>
+      <div class="card hard">
+        <div class="card-label">☆ Hard</div>
+        <h3>Chasing Enemy</h3>
+        <p>Make a baddie that runs toward the player's X position when the player gets close. Use a <code>RayCast3D</code> or distance check to detect the player, then lerp its X toward the player's X each frame.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- SOUND -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <section class="section" id="sound">
+    <div class="section-header">
+      <span class="section-icon">🔊</span>
+      <h2>Sound & Audio Manager</h2>
+    </div>
+    <div class="divider"></div>
+
+    <div class="explain">
+      <p>Sound files come from <a href="https://pixabay.com" target="_blank" style="color:var(--accent2)">pixabay.com</a> (free, no attribution needed for most). The project uses two sound approaches:</p>
+      <p><strong>Direct audio nodes</strong> on scenes (like <code>$CoinPickupAudio</code> on the player) are simple but can only play one thing at a time. The <strong>AudioManager autoload</strong> is a smarter global system that keeps a pool of 12 AudioStreamPlayers, so many sounds can play simultaneously without cutting each other off.</p>
+    </div>
+
+<pre><span class="cmt"># audio_manager.gd — global sound system (autoload)</span>
+<span class="kw">extends</span> <span class="cls">Node</span>
+
+<span class="kw">var</span> sfx_players : <span class="cls">Array</span>[<span class="cls">AudioStreamPlayer</span>] = []
+<span class="kw">const</span> SFX_POOL_SIZE := <span class="num">12</span>
+
+<span class="cmt"># Play a sound with optional pitch variation</span>
+<span class="kw">func</span> <span class="fn">play_sound_random</span>(sound_name, pitch_min := .<span class="num">95</span>, pitch_max := <span class="num">1.05</span>):
+    <span class="fn">play_sound</span>(sound_name, <span class="num">0.0</span>, <span class="fn">randf_range</span>(pitch_min, pitch_max))
+
+<span class="cmt"># The footstep system already uses random pitch for naturalness</span>
+footstep_audio.pitch_scale = <span class="fn">randf_range</span>(<span class="num">0.92</span>, <span class="num">1.08</span>)</pre>
+
+    <div class="callout">
+      <span class="callout-icon">🎵</span>
+      <div>For background music, check <a href="https://pixabay.com/music/" target="_blank" style="color:var(--accent2)">pixabay.com/music</a>. Pick 2–3 tracks and play them through the AudioManager's <code>play_music()</code> function.</div>
+    </div>
+
+    <div class="challenges">
+      <div class="card easy">
+        <div class="card-label">⬡ Easy</div>
+        <h3>Add a Jump Sound</h3>
+        <p>Download a jump SFX from Pixabay. Attach an <code>AudioStreamPlayer</code> to the player scene and call <code>.play()</code> inside the jump block in <code>_physics_process</code>.</p>
+      </div>
+      <div class="card medium">
+        <div class="card-label">◈ Medium</div>
+        <h3>Wire Up the AudioManager</h3>
+        <p>Add your sounds to the <code>sounds</code> dictionary in <code>audio_manager.gd</code>, set it as an Autoload in Project Settings, then call <code>AudioManager.play_sound("your_sound")</code> from anywhere.</p>
+      </div>
+      <div class="card hard">
+        <div class="card-label">☆ Hard</div>
+        <h3>Dynamic Music</h3>
+        <p>Switch background tracks based on the player's speed. Below speed 6 play a calm track, above it switch to a faster one. Use <code>AudioStreamPlayer.volume_db</code> to cross-fade smoothly instead of cutting abruptly.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- LIGHTING -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <section class="section" id="lighting">
+    <div class="section-header">
+      <span class="section-icon">🕯️</span>
+      <h2>Lighting & Atmosphere</h2>
+    </div>
+    <div class="divider"></div>
+
+    <div class="explain">
+      <p>A <strong>DirectionalLight3D</strong> acts like the sun — it lights everything from one direction. For a spooky graveyard night scene, keep it very dim and blue-ish. Turn on shadows to see a big visual difference.</p>
+      <p><strong>OmniLight3D</strong> radiates outward from a point, like a candle or lamp post. Set Range to ~3 and Attenuation to 1 for a tight glow. Try orange or green tints for Halloween vibes.</p>
+    </div>
+
+<pre><span class="cmt"># Good nighttime DirectionalLight3D settings:</span>
+<span class="cmt"># Energy:  0.05 – 0.2  (very dark)</span>
+<span class="cmt"># Color:   dark blue-purple  (use HSV, try H=240 S=40 V=80)</span>
+<span class="cmt"># Shadows: ON, lower shadow opacity for softer feel</span>
+
+<span class="cmt"># OmniLight3D for lamp posts / pumpkins:</span>
+<span class="cmt"># Range:       3</span>
+<span class="cmt"># Attenuation: 1</span>
+<span class="cmt"># Color:       orange, green, or eerie white</span></pre>
+
+    <div class="challenges">
+      <div class="card easy">
+        <div class="card-label">⬡ Easy</div>
+        <h3>Toggle Shadows</h3>
+        <p>Turn shadows on and off on your DirectionalLight3D. Notice the difference it makes. Try values between 0.05 and 0.2 for energy and find a mood you like.</p>
+      </div>
+      <div class="card medium">
+        <div class="card-label">◈ Medium</div>
+        <h3>Lamp Posts in Chunks</h3>
+        <p>Add OmniLight3D nodes inside your chunk scene next to decorative lamp post models. Adjust the color and range so they cast a small warm pool of light.</p>
+      </div>
+      <div class="card hard">
+        <div class="card-label">☆ Hard</div>
+        <h3>Flickering Lights</h3>
+        <p>In GDScript, animate an OmniLight's <code>light_energy</code> each frame using <code>sin(Time.get_ticks_msec() * 0.01)</code> with a small multiplier to create a flicker effect. Add a random offset per light.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- ASSETS -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <section class="section" id="assets">
+    <div class="section-header">
+      <span class="section-icon">🎨</span>
+      <h2>Asset Packs</h2>
+    </div>
+    <div class="divider"></div>
+
+    <div class="explain">
+      <p>Free asset packs let you drop in high-quality 3D models without needing to make them yourself. Here are the main types used in Grave Runner — find them on the <strong>Godot Asset Library</strong> or <strong>itch.io</strong>.</p>
+    </div>
+
+    <div class="asset-grid">
+      <div class="asset-card">
+        <div class="icon">🏚️</div>
+        <h4>Environment / Props</h4>
+        <p>Gravestones, fences, trees, rocks, lanterns — the scenery that makes the world feel alive. Usually contain many small meshes you combine freely.</p>
+      </div>
+      <div class="asset-card">
+        <div class="icon">🧟</div>
+        <h4>Character Models</h4>
+        <p>Rigged 3D characters with walk, run, jump, and idle animations. Look for packs that include an <code>AnimationPlayer</code> — plug into Godot's CharacterBody3D.</p>
+      </div>
+      <div class="asset-card">
+        <div class="icon">🌿</div>
+        <h4>Terrain & Ground</h4>
+        <p>Tileable textures and mesh tiles for paths, grass, dirt. Used in the chunk scene as the road surface the player runs on.</p>
+      </div>
+      <div class="asset-card">
+        <div class="icon">🎇</div>
+        <h4>VFX / Particles</h4>
+        <p>Pre-built <code>GPUParticles3D</code> effects — sparkles, hit flashes, dust clouds. Drop them in and call <code>.restart()</code> to trigger. Already used for the player hit and death effects.</p>
+      </div>
+      <div class="asset-card">
+        <div class="icon">🖼️</div>
+        <h4>UI / Fonts</h4>
+        <p>Spooky or stylized bitmap fonts for the HUD. Import <code>.ttf</code> files via the FileSystem dock and assign them to Label nodes in the theme.</p>
+      </div>
+      <div class="asset-card">
+        <div class="icon">🔊</div>
+        <h4>Sound Effects</h4>
+        <p>Short <code>.wav</code> or <code>.ogg</code> files for footsteps, hits, pickups. Download for free from <a href="https://pixabay.com" target="_blank" style="color:var(--accent2)">pixabay.com</a>. Prefer <code>.ogg</code> to save file size.</p>
+      </div>
+    </div>
+
+    <div class="challenges" style="margin-top: 24px;">
+      <div class="card easy">
+        <div class="card-label">⬡ Easy</div>
+        <h3>Swap a Model</h3>
+        <p>Replace the hay bale mesh with a gravestone or pumpkin from a free pack. Keep the collision shape the same size so gameplay isn't affected.</p>
+      </div>
+      <div class="card medium">
+        <div class="card-label">◈ Medium</div>
+        <h3>Themed Chunk</h3>
+        <p>Build a second chunk scene (<code>chunk_forest.tscn</code>) with different ground texture and props. Add it to the pool in <code>main.gd</code> and randomly pick between the two on recycle.</p>
+      </div>
+      <div class="card hard">
+        <div class="card-label">☆ Hard</div>
+        <h3>Full Biome System</h3>
+        <p>Build 3+ themed chunk packs. Store them in a dictionary keyed by biome name. Every 10 chunks, switch the active biome. Cross-fade the DirectionalLight color to match.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  ⚰ Grave Runner &nbsp;·&nbsp; Godot 4 &nbsp;·&nbsp;
+  <a href="https://github.com/saywordsahn/grave-runner" target="_blank" style="color:var(--accent);text-decoration:none">github.com/saywordsahn/grave-runner</a>
+  &nbsp;·&nbsp; Good luck out there ⚰
+</footer>
+
+</body>
+</html>
